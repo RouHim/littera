@@ -32,9 +32,9 @@ pub struct Language(Option<&'static str>);
 /// Every language the bundled catalog can transcribe: (locale code, display name), ascending by
 /// display name. The union of the `general.languages` entries the
 /// [`crate::model_catalog::VARIANTS`] snapshot advertises — Nemotron 3.5 lists locale codes
-/// (`de-DE`, `en-GB`, …), Voxtral bare ones (`de`, `en`, …) — canonicalised to one locale per
-/// language in the spelling the config token and the engine hint use.
-const SUPPORTED: [(&str, &str); 32] = [
+/// (`de-DE`, `en-GB`, …), Voxtral and Nemotron Labs bare ones (`de`, `en`, …) — canonicalised to
+/// one locale per language in the spelling the config token and the engine hint use.
+const SUPPORTED: [(&str, &str); 37] = [
     ("ar-AR", "Arabic"),
     ("bg-BG", "Bulgarian"),
     ("zh-CN", "Chinese"),
@@ -49,11 +49,15 @@ const SUPPORTED: [(&str, &str); 32] = [
     ("fr-CA", "French (Canada)"),
     ("fr-FR", "French (France)"),
     ("de-DE", "German"),
+    ("el-GR", "Greek"),
     ("hi-IN", "Hindi"),
     ("hu-HU", "Hungarian"),
     ("it-IT", "Italian"),
     ("ja-JP", "Japanese"),
     ("ko-KR", "Korean"),
+    ("lv-LV", "Latvian"),
+    ("lt-LT", "Lithuanian"),
+    ("mt-MT", "Maltese"),
     ("nb-NO", "Norwegian Bokmål"),
     ("pl-PL", "Polish"),
     ("pt-BR", "Portuguese (Brazil)"),
@@ -61,6 +65,7 @@ const SUPPORTED: [(&str, &str); 32] = [
     ("ro-RO", "Romanian"),
     ("ru-RU", "Russian"),
     ("sk-SK", "Slovak"),
+    ("sl-SI", "Slovenian"),
     ("es-ES", "Spanish (Spain)"),
     ("es-US", "Spanish (US)"),
     ("sv-SE", "Swedish"),

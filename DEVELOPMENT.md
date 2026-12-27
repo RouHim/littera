@@ -88,7 +88,7 @@ hand. Every key is optional and an absent key keeps its default.
 | --- | --- | --- |
 | `onboarding_complete` | `true`/`false` | `false` until setup finishes |
 | `model` | a catalog id (for example `nemotron-3.5-asr-streaming-0.6b-Q8_0`) | the multilingual Q8_0 variant |
-| `language` | `auto` or a locale from the catalog's language table (32 languages) | `auto`; an unknown token falls back to `auto` |
+| `language` | `auto` or a locale from the catalog's language table (37 languages) | `auto`; an unknown token falls back to `auto` |
 | `hotkey` | a chord such as `CTRL+SUPER` | `CTRL+SUPER` |
 | `hotkey_source` | `portal`, `device` | omitted while default (automatic) |
 | `backend` | `auto`, `vulkan`, `cpu` | `auto` |
