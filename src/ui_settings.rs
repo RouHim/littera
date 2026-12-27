@@ -966,7 +966,7 @@ fn field_row(
     // short forms; the sentences live in the model card and in onboarding.
     let state = ui::model_state(app, selection, verified);
     let (label, primary) = state_faces(&state);
-    // Only the active model's action is the primary one: eight filled crayon
+    // Only the active model's action is the primary one: nine filled crayon
     // buttons down the list would leave none of them meaning "do this first".
     let primary = primary && is_active;
     let (state_word, state_tone) = state_words(&state);
@@ -1365,6 +1365,7 @@ mod tests {
             ids(&list, Language::new("de-DE")),
             [
                 "nemotron-3.5-asr-streaming-0.6b",
+                "nemotron-labs-unified-asr-0.6b",
                 "voxtral-mini-4b-realtime-2602"
             ]
         );
@@ -1386,17 +1387,27 @@ mod tests {
             ids(&vietnamese, Language::new("vi-VN")),
             ["nemotron-3.5-asr-streaming-0.6b"]
         );
+
+        // A language only Nemotron Labs serves keeps exactly that one.
+        let greek = ListState {
+            language: LanguageFilter::only(Language::new("el-GR")),
+            ..ListState::default()
+        };
+        assert_eq!(
+            ids(&greek, Language::new("el-GR")),
+            ["nemotron-labs-unified-asr-0.6b"]
+        );
     }
 
     #[test]
     fn the_all_and_english_filters_pick_their_variants() {
-        assert_eq!(ids(&ListState::default(), Language::AUTO).len(), 8);
+        assert_eq!(ids(&ListState::default(), Language::AUTO).len(), 9);
         let list = ListState {
             language: LanguageFilter::only(Language::new("en-US")),
             ..ListState::default()
         };
         // Every offered variant serves English, so the filter cannot narrow it.
-        assert_eq!(ids(&list, Language::new("en-US")).len(), 8);
+        assert_eq!(ids(&list, Language::new("en-US")).len(), 9);
     }
 
     #[test]
@@ -1438,13 +1449,13 @@ mod tests {
 
         // Label match ("Moonshine Streaming …").
         assert_eq!(search("moonshine").len(), 3);
-        // Family match: four variants share the `parakeet` family.
-        assert_eq!(search("parakeet").len(), 4);
+        // Family match: five variants share the `parakeet` family.
+        assert_eq!(search("parakeet").len(), 5);
         // Id match, case-insensitively and ignoring surrounding blanks.
         assert_eq!(search("  3.5-ASR  "), ["nemotron-3.5-asr-streaming-0.6b"]);
         // No match: the list renders empty instead of showing everything.
         assert!(search("whisper").is_empty());
-        assert_eq!(search("").len(), 8);
+        assert_eq!(search("").len(), 9);
     }
 
     #[test]
@@ -1513,7 +1524,7 @@ mod tests {
             .iter()
             .filter_map(|selection| model_catalog::speed(*selection).map(|row| row.xrt))
             .collect();
-        assert!(rated.len() == 6, "{rated:?}");
+        assert!(rated.len() == 7, "{rated:?}");
         assert!(rated.windows(2).all(|pair| pair[0] >= pair[1]), "{rated:?}");
     }
 
@@ -1549,7 +1560,7 @@ mod tests {
         // Auto-detect sorts by the headline cell (fleurs for Nemotron 3.5).
         let auto = list.visible(active(), Language::AUTO);
         assert_eq!(auto[0].variant.id, "parakeet-unified-en-0.6b");
-        assert_eq!(auto.len(), 8);
+        assert_eq!(auto.len(), 9);
     }
 
     #[test]
@@ -1721,11 +1732,17 @@ mod tests {
             None
         );
 
-        // Nemotron 3.5 serves every language the table offers.
-        let nemotron =
-            model_catalog::artifact("nemotron-3.5-asr-streaming-0.6b-Q8_0").expect("offered");
+        // The table is the union of the advertised languages: every entry is
+        // served by at least one variant (Nemotron 3.5 covers the locale-code
+        // languages, Nemotron Labs the five bare-code ones it adds), so some
+        // card is always warning-free for a table language.
         for language in Language::ALL {
-            assert_eq!(warning_marker(nemotron.variant, language), None);
+            assert!(
+                model_catalog::VARIANTS
+                    .iter()
+                    .any(|variant| warning_marker(variant, language).is_none()),
+                "no variant serves {language:?}"
+            );
         }
     }
 

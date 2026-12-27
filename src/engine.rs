@@ -773,6 +773,7 @@ impl Worker {
             backend,
             device: None,
             no_mmap: false,
+            metadata_only: false,
         };
         let (model, fallback) = match Model::load_with(&self.path, &requested) {
             Ok(model) => (model, None),
@@ -788,6 +789,7 @@ impl Worker {
                         backend: Backend::Cpu,
                         device: None,
                         no_mmap: false,
+                        metadata_only: false,
                     },
                 )
                 .map_err(|err| {

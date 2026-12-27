@@ -12,13 +12,14 @@
 //!   language hint that is not byte-equal to one of the entries the GGUF
 //!   advertises in `general.languages` (used by both `transcribe_run` and
 //!   `transcribe_stream_begin`): Nemotron 3.5 advertises locale codes
-//!   (`en-US`, `de-DE`, …), Voxtral bare ones (`en`, `de`, …) and the
-//!   English-only variants exactly `["en"]`. [`language_hint`] therefore only
-//!   ever returns a spelling the variant advertises, and [`language_warning`]
-//!   reports the mismatch instead of letting the engine refuse the hint. The
-//!   configured side is [`Language`] (see [`crate::config`]): one locale per
-//!   language these lists can serve, so the language selectors and the list
-//!   filter offer their union without a per-variant special case.
+//!   (`en-US`, `de-DE`, …), Voxtral and Nemotron Labs bare ones (`en`, `de`, …)
+//!   and the English-only variants exactly `["en"]`. [`language_hint`]
+//!   therefore only ever returns a spelling the variant advertises, and
+//!   [`language_warning`] reports the mismatch instead of letting the engine
+//!   refuse the hint. The configured side is [`Language`] (see
+//!   [`crate::config`]): one locale per language these lists can serve, so the
+//!   language selectors and the list filter offer their union without a
+//!   per-variant special case.
 //! * **Measurements are sparse.** Only some quants of some variants have a
 //!   published number; a missing one displays as `—` and is never substituted
 //!   (FR-004, SC-007).
@@ -32,7 +33,7 @@ use crate::config::Language;
 
 /// Provenance of the bundled snapshot: the closing line of the model list and
 /// the snapshot row of the Storage card.
-pub const SNAPSHOT_VERSION: &str = "transcribe.cpp v0.4.0 catalog, pinned 2026-10-16";
+pub const SNAPSHOT_VERSION: &str = "transcribe.cpp v0.6.0 catalog, pinned 2026-12-27";
 
 /// Catalog id of the default model artifact (FR-008; unchanged default).
 pub const DEFAULT_ARTIFACT_ID: &str = "nemotron-3.5-asr-streaming-0.6b-Q8_0";
@@ -154,7 +155,7 @@ impl Selection {
 /// run with the app's language handling are listed (FR-002); the quant set is
 /// restricted to Q8_0/Q6_K/Q5_K_M/Q4_K_M (and Moonshine Streaming, which the
 /// publisher only offers as Q8_0 among those).
-pub const VARIANTS: [Variant; 8] = [
+pub const VARIANTS: [Variant; 9] = [
     Variant {
         id: "moonshine-streaming-medium",
         // The publisher offers no other quant, so there is nothing to choose.
@@ -539,6 +540,130 @@ pub const VARIANTS: [Variant; 8] = [
             },
         ],
         headline: ("fleurs", "test", "en"),
+    },
+    Variant {
+        id: "nemotron-labs-unified-asr-0.6b",
+        // Q6_K (+0.01 pp) and Q5_K_M (+0.02 pp) sit inside the band but have no
+        // published speed row; Q4_K_M measures +0.00 pp (1.69 % wer,
+        // librispeech/en) at -255 MB and is the faster CPU quant (14.40 vs
+        // 12.04 xrealtime), so the rule picks it.
+        recommended: "Q4_K_M",
+        label: "Nemotron Labs Unified ASR 0.6B",
+        note: "Multilingual (25 languages). Best English accuracy of the multilingual models.",
+        family: "parakeet",
+        license: "OpenMDW-1.1",
+        params: 626_702_592,
+        languages: &[
+            "bg", "hr", "cs", "da", "nl", "en", "et", "fi", "fr", "de", "el", "hu", "it", "lv",
+            "lt", "mt", "pl", "pt", "ro", "sk", "sl", "es", "sv", "ru", "uk",
+        ],
+        downloads: &[
+            Artifact {
+                id: "nemotron-labs-unified-asr-0.6b-Q8_0",
+                quant: "Q8_0",
+                file_name: "nemotron-labs-unified-asr-0.6b-Q8_0.gguf",
+                url: "https://huggingface.co/handy-computer/nemotron-labs-unified-asr-0.6b-gguf/resolve/b4e9896606dea32ab54d35ad8751e54864fb1af2/nemotron-labs-unified-asr-0.6b-Q8_0.gguf",
+                size_bytes: 740_361_088,
+                sha256: "53af479a0b724cf53a4c60931bac1808f5cee6d3c0fe52bbd29a310ad8fd662c",
+            },
+            Artifact {
+                id: "nemotron-labs-unified-asr-0.6b-Q6_K",
+                quant: "Q6_K",
+                file_name: "nemotron-labs-unified-asr-0.6b-Q6_K.gguf",
+                url: "https://huggingface.co/handy-computer/nemotron-labs-unified-asr-0.6b-gguf/resolve/b4e9896606dea32ab54d35ad8751e54864fb1af2/nemotron-labs-unified-asr-0.6b-Q6_K.gguf",
+                size_bytes: 610_686_848,
+                sha256: "66a69231e2eb2f420a1749b9eaa52b26bb5376e3fd0c15c00e6508de42df581d",
+            },
+            Artifact {
+                id: "nemotron-labs-unified-asr-0.6b-Q5_K_M",
+                quant: "Q5_K_M",
+                file_name: "nemotron-labs-unified-asr-0.6b-Q5_K_M.gguf",
+                url: "https://huggingface.co/handy-computer/nemotron-labs-unified-asr-0.6b-gguf/resolve/b4e9896606dea32ab54d35ad8751e54864fb1af2/nemotron-labs-unified-asr-0.6b-Q5_K_M.gguf",
+                size_bytes: 549_012_352,
+                sha256: "d2c12832ead59a37f4702cc36fdbbc748b44aa7dba6c6fd41899d2675068c409",
+            },
+            Artifact {
+                id: "nemotron-labs-unified-asr-0.6b-Q4_K_M",
+                quant: "Q4_K_M",
+                file_name: "nemotron-labs-unified-asr-0.6b-Q4_K_M.gguf",
+                url: "https://huggingface.co/handy-computer/nemotron-labs-unified-asr-0.6b-gguf/resolve/b4e9896606dea32ab54d35ad8751e54864fb1af2/nemotron-labs-unified-asr-0.6b-Q4_K_M.gguf",
+                size_bytes: 485_229_440,
+                sha256: "60135c7fea8cfcce6df60da3edfc2de7cd372238b6dc32f8308d1e1b78eb3e21",
+            },
+        ],
+        accuracy: &[
+            Accuracy {
+                dataset: "fleurs",
+                split: "test",
+                language: "de",
+                quant: "Q8_0",
+                metric: "wer",
+                err_pct: 5.32,
+            },
+            Accuracy {
+                dataset: "fleurs",
+                split: "test",
+                language: "en",
+                quant: "Q8_0",
+                metric: "wer",
+                err_pct: 4.74,
+            },
+            Accuracy {
+                dataset: "librispeech",
+                split: "test-clean",
+                language: "en",
+                quant: "Q8_0",
+                metric: "wer",
+                err_pct: 1.69,
+            },
+            Accuracy {
+                dataset: "librispeech",
+                split: "test-clean",
+                language: "en",
+                quant: "Q6_K",
+                metric: "wer",
+                err_pct: 1.70,
+            },
+            Accuracy {
+                dataset: "librispeech",
+                split: "test-clean",
+                language: "en",
+                quant: "Q5_K_M",
+                metric: "wer",
+                err_pct: 1.71,
+            },
+            Accuracy {
+                dataset: "librispeech",
+                split: "test-clean",
+                language: "en",
+                quant: "Q4_K_M",
+                metric: "wer",
+                err_pct: 1.69,
+            },
+        ],
+        speed: &[
+            Speed {
+                backend: "vulkan",
+                quant: "Q8_0",
+                xrt: 23.64,
+            },
+            Speed {
+                backend: "vulkan",
+                quant: "Q4_K_M",
+                xrt: 22.79,
+            },
+            Speed {
+                backend: "cpu",
+                quant: "Q8_0",
+                xrt: 12.04,
+            },
+            Speed {
+                backend: "cpu",
+                quant: "Q4_K_M",
+                xrt: 14.40,
+            },
+        ],
+        headline: ("librispeech", "test-clean", "en"),
     },
     Variant {
         id: "nemotron-speech-streaming-en-0.6b",
@@ -1155,8 +1280,8 @@ mod tests {
     ];
 
     #[test]
-    fn snapshot_offers_the_eight_streaming_variants() {
-        assert_eq!(VARIANTS.len(), 8);
+    fn snapshot_offers_the_nine_streaming_variants() {
+        assert_eq!(VARIANTS.len(), 9);
         assert_eq!(
             VARIANTS.map(|variant| variant.id),
             [
@@ -1165,6 +1290,7 @@ mod tests {
                 "moonshine-streaming-tiny",
                 "multitalker-parakeet-streaming-0.6b-v1",
                 "nemotron-3.5-asr-streaming-0.6b",
+                "nemotron-labs-unified-asr-0.6b",
                 "nemotron-speech-streaming-en-0.6b",
                 "parakeet-unified-en-0.6b",
                 "voxtral-mini-4b-realtime-2602",
@@ -1203,8 +1329,8 @@ mod tests {
     #[test]
     fn every_artifact_id_and_file_name_is_unique() {
         let all: Vec<Selection> = artifacts().collect();
-        // 3 Moonshine + 3×4 quantised variants + 2 = 23 offered files.
-        assert_eq!(all.len(), 23);
+        // 3 Moonshine + 6×4 quantised variants = 27 offered files.
+        assert_eq!(all.len(), 27);
 
         let mut ids: Vec<&str> = all.iter().map(|s| s.artifact.id).collect();
         let mut names: Vec<&str> = all.iter().map(|s| s.artifact.file_name).collect();
@@ -1332,6 +1458,23 @@ mod tests {
             "a language the variant does not serve runs without a hint"
         );
 
+        // Nemotron Labs advertises bare codes like Voxtral, including the five
+        // languages it adds to the table (el, lv, lt, mt, sl).
+        let labs = artifact("nemotron-labs-unified-asr-0.6b-Q4_K_M").expect("offered");
+        assert_eq!(
+            language_hint(labs.variant, Language::new("de-DE")),
+            Some("de")
+        );
+        assert_eq!(
+            language_hint(labs.variant, Language::new("el-GR")),
+            Some("el")
+        );
+        assert_eq!(
+            language_hint(labs.variant, Language::new("ja-JP")),
+            None,
+            "a language the variant does not serve runs without a hint"
+        );
+
         // The English-only variants advertise exactly `["en"]`.
         let moonshine = artifact("moonshine-streaming-tiny-Q8_0").expect("offered");
         assert_eq!(
@@ -1383,7 +1526,7 @@ mod tests {
 
         // No snapshot variant is English-free, so the matching warning is pinned
         // through a synthetic variant rather than left untested. The text names
-        // the configured language, so it stays correct for all 32 of them.
+        // the configured language, so it stays correct for all 37 of them.
         assert_eq!(
             language_warning(&GERMAN_ONLY, Language::new("en-US")),
             Some(
@@ -1419,10 +1562,15 @@ mod tests {
             }
         }
 
-        // Nemotron 3.5 serves every language the table offers.
-        let nemotron = artifact("nemotron-3.5-asr-streaming-0.6b-Q8_0").expect("offered");
+        // The table is the union of the advertised languages: every entry is
+        // served by at least one variant — Nemotron 3.5 covers the locale-code
+        // languages, Nemotron Labs the five bare-code ones it adds (el, lv,
+        // lt, mt, sl).
         for language in Language::ALL {
-            assert_eq!(language_warning(nemotron.variant, language), None);
+            assert!(
+                VARIANTS.iter().any(|variant| supports(variant, language)),
+                "no variant serves {language:?}"
+            );
         }
     }
 
@@ -1578,6 +1726,8 @@ mod tests {
         assert_eq!(languages_label(moonshine.variant), "1 language");
         let voxtral = artifact("voxtral-mini-4b-realtime-2602-Q8_0").expect("offered");
         assert_eq!(languages_label(voxtral.variant), "13 languages");
+        let labs = artifact("nemotron-labs-unified-asr-0.6b-Q8_0").expect("offered");
+        assert_eq!(languages_label(labs.variant), "25 languages");
     }
 
     #[test]
