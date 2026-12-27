@@ -1,3 +1,9 @@
+## [1.5.0](https://github.com/RouHim/littera/compare/v1.4.1...v1.5.0) (2026-12-27)
+
+### Features
+
+* **models:** update the model catalog and bundled engine to transcribe.cpp v0.6.0 ([#28](https://github.com/RouHim/littera/issues/28)) ([6a1bb77](https://github.com/RouHim/littera/commit/6a1bb77421dacf647b4f726151edafb36362f9d3))
+
 ## [1.4.1](https://github.com/RouHim/littera/compare/v1.4.0...v1.4.1) (2026-11-24)
 
 ### Bug Fixes
